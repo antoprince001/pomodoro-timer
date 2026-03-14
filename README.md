@@ -4,8 +4,16 @@ A terminal-based Pomodoro timer written in Python 3.
 
 ## Installation
 
+Install locally (editable):
+
 ```bash
 pip install -e .
+```
+
+Install directly from GitHub (replace `<user>`/`<repo>`):
+
+```bash
+pip install git+https://github.com/<user>/<repo>.git
 ```
 
 ## Usage
