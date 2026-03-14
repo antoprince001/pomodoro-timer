@@ -23,21 +23,23 @@ class TestUI(unittest.TestCase):
         ]
         mock_print.assert_has_calls(calls)
 
-    @patch('builtins.print')
-    def test_timer_display_work(self, mock_print):
+    @patch('sys.stdout.flush')
+    @patch('sys.stdout.write')
+    def test_timer_display_work(self, mock_write, mock_flush):
         timer_display("Work", 1, 4, "24:59", False)
-        # Check that print was called with the correct formatted string
-        call_args = mock_print.call_args[0][0]
+        # Check that write was called with a string containing the expected visible pieces
+        call_args = mock_write.call_args[0][0]
         self.assertIn("🍅", call_args)
         self.assertIn("Work", call_args)  # Note: color codes make exact match hard
         self.assertIn("1 of 4", call_args)
         self.assertIn("⏱  24:59", call_args)
         self.assertIn("[SPACE] Pause", call_args)
 
-    @patch('builtins.print')
-    def test_timer_display_paused(self, mock_print):
+    @patch('sys.stdout.flush')
+    @patch('sys.stdout.write')
+    def test_timer_display_paused(self, mock_write, mock_flush):
         timer_display("Work", 1, 4, "PAUSED", True)
-        call_args = mock_print.call_args[0][0]
+        call_args = mock_write.call_args[0][0]
         self.assertIn("⏸  PAUSED", call_args)
         self.assertIn("[SPACE] Resume", call_args)
 

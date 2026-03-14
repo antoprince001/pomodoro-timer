@@ -20,13 +20,19 @@ def main():
     total_focus_time = 0
     breaks_taken = 0
     work_session_in_cycle = 0
+    pause_flag = {'paused': False}
     stop_flag = {'stop': False}
+
+    # Start a single listener thread for the entire run (prevents runaway threads)
+    listener_thread = threading.Thread(target=listen_for_space, args=(pause_flag, stop_flag), daemon=True)
+    listener_thread.start()
 
     try:
         while not stop_flag['stop']:
-            for session_type in sequence:
+            for idx, session_type in enumerate(sequence):
                 if stop_flag['stop']:
                     break
+
                 if session_type == SessionType.WORK:
                     work_session_in_cycle += 1
                     session_num = work_session_in_cycle
@@ -37,17 +43,12 @@ def main():
 
                 duration = get_session_duration(session_type, config)
 
-                # Start pause listener thread
-                pause_flag = {'paused': False}
-                listener_thread = threading.Thread(target=listen_for_space, args=(pause_flag, stop_flag), daemon=True)
-                listener_thread.start()
-
                 # Display callback
                 def display(time_str, paused):
                     timer_display(session_type.value, session_num, total_sessions, time_str, paused)
 
-                # Run timer
-                run_timer(duration, display, pause_flag)
+                # Run timer (checks stop_flag to exit early)
+                run_timer(duration, display, pause_flag, stop_flag)
 
                 if stop_flag['stop']:
                     break
@@ -58,10 +59,11 @@ def main():
                 if session_type == SessionType.WORK:
                     pomodoros_completed += 1
                     total_focus_time += config.work_minutes
-                    message = f"✅  {session_type.value} session complete! Starting {sequence[(sequence.index(session_type) + 1) % len(sequence)].value}..."
+                    next_session = sequence[(idx + 1) % len(sequence)]
+                    message = f"✅  {session_type.value} session complete! Starting {next_session.value}..."
                 else:
                     breaks_taken += 1
-                    next_session = sequence[(sequence.index(session_type) + 1) % len(sequence)]
+                    next_session = sequence[(idx + 1) % len(sequence)]
                     message = f"✅  {session_type.value} complete! Starting {next_session.value}..."
 
                 session_transition(message)

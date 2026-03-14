@@ -24,9 +24,11 @@ def listen_for_space(pause_flag, stop_flag):
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
 
-def run_timer(duration_seconds: int, display_callback, pause_flag):
+def run_timer(duration_seconds: int, display_callback, pause_flag, stop_flag=None):
     remaining = duration_seconds
     while remaining > 0:
+        if stop_flag and stop_flag.get('stop'):
+            break
         if not pause_flag['paused']:
             display_callback(format_time(remaining), False)
             time.sleep(1)
@@ -34,4 +36,5 @@ def run_timer(duration_seconds: int, display_callback, pause_flag):
         else:
             display_callback("PAUSED", True)
             time.sleep(0.1)  # Shorter sleep when paused to respond quickly
-    display_callback(format_time(remaining), False)
+    if not (stop_flag and stop_flag.get('stop')):
+        display_callback(format_time(remaining), False)
